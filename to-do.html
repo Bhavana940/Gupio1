@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>To-Do List App</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #f06, #4a90e2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    color: #fff;
+  }
+  .container {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 400px;
+  }
+  input[type="text"] {
+    width: calc(100% - 110px);
+    padding: 0.8rem;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+    margin-right: 10px;
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+  }
+  button {
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    border: none;
+    background: #ff6b6b;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  button:hover {
+    background: #ff4757;
+  }
+  .todo {
+    background: rgba(255,255,255,0.2);
+    border-radius: 8px;
+    margin-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: transform 0.2s, background 0.3s;
+  }
+  .todo:hover {
+    transform: translateY(-3px);
+    background: rgba(255,255,255,0.3);
+  }
+  .task {
+    flex: 1;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .edit, .delete {
+    cursor: pointer;
+    margin-left: 10px;
+    transition: transform 0.2s, color 0.3s;
+    background: none;
+    border: none;
+    color: #fff;
+    font-weight: bold;
+    font-size: 0.9rem;
+  }
+  .edit:hover {
+    transform: scale(1.1);
+    color: #1e90ff;
+  }
+  .delete:hover {
+    transform: scale(1.1);
+    color: #ff4757;
+  }
+  input.edit-input {
+    font-size: 1rem;
+    flex: 1;
+    border-radius: 6px;
+    border: none;
+    padding: 0.5rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <input type="text" id="taskInput" placeholder="Add a new task..." />
+  <button id="addBtn">Add</button>
+  <div id="taskList"></div>
+</div>
+
+<script>
+  const taskInput = document.getElementById('taskInput');
+  const addBtn = document.getElementById('addBtn');
+  const taskList = document.getElementById('taskList');
+  let tasks = [];
+
+  // Load tasks from localStorage
+  const savedTasks = localStorage.getItem('tasks');
+  if (savedTasks) {
+    tasks = JSON.parse(savedTasks);
+    renderTasks();
+  }
+
+  addBtn.addEventListener('click', () => {
+    const text = taskInput.value.trim();
+    if (!text) {
+      alert('Please enter a task.');
+      return;
+    }
+    const task = { id: Date.now(), text: text };
+    tasks.push(task);
+    saveAndRender();
+    taskInput.value = '';
+    taskInput.focus();
+  });
+
+  function renderTasks() {
+    taskList.innerHTML = '';
+    tasks.forEach(task => {
+      const taskDiv = document.createElement('div');
+      taskDiv.classList.add('todo');
+
+      const taskSpan = document.createElement('span');
+      taskSpan.classList.add('task');
+      taskSpan.textContent = task.text;
+
+      const editBtn = document.createElement('button');
+      editBtn.classList.add('edit');
+      editBtn.textContent = 'Edit';
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.classList.add('delete');
+      deleteBtn.textContent = 'Delete';
+
+      // Edit task functionality
+      editBtn.addEventListener('click', () => {
+        if (editBtn.textContent === 'Edit') {
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.classList.add('edit-input');
+          input.value = taskSpan.textContent;
+          taskDiv.replaceChild(input, taskSpan);
+          input.focus();
+          editBtn.textContent = 'Save';
+        } else {
+          const input = taskDiv.querySelector('input.edit-input');
+          const newText = input.value.trim();
+          if (!newText) {
+            alert('Task cannot be empty.');
+            input.focus();
+            return;
+          }
+          task.text = newText;
+          taskSpan.textContent = newText;
+          taskDiv.replaceChild(taskSpan, input);
+          editBtn.textContent = 'Edit';
+          saveAndRender();
+        }
+      });
+
+      // Delete task functionality
+      deleteBtn.addEventListener('click', () => {
+        tasks = tasks.filter(t => t.id !== task.id);
+        saveAndRender();
+      });
+
+      taskDiv.appendChild(taskSpan);
+      taskDiv.appendChild(editBtn);
+      taskDiv.appendChild(deleteBtn);
+
+      taskList.appendChild(taskDiv);
+    });
+  }
+
+  function saveAndRender() {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+    renderTasks();
+  }
+
+  // Optional: Add task on Enter key press
+  taskInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      addBtn.click();
+    }
+  });
+</script>
+</body>
+</html>
